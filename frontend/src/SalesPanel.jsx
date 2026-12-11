@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { getToken, setToken as setSharedToken } from "./session.js";
 import {
   Mic,
   MicOff,
@@ -98,7 +99,11 @@ function LoginScreen({ onLogin }) {
 }
 
 export default function SalesPanel() {
-  const [token, setToken] = useState(null);
+  const [token, setTokenState] = useState(() => getToken());
+  const setToken = (t) => {
+    setSharedToken(t);
+    setTokenState(t);
+  };
   const [userName, setUserName] = useState('');
 
   const [context, setContext] = useState(null);

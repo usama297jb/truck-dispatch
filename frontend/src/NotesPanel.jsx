@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { getToken, setToken as setSharedToken } from "./session.js";
 import {
   Plus,
   Search,
@@ -112,7 +113,11 @@ function NoteRow({ note, active, onClick }) {
 }
 
 export default function NotesPanel() {
-  const [token, setToken] = useState(null);
+  const [token, setTokenState] = useState(() => getToken());
+  const setToken = (t) => {
+    setSharedToken(t);
+    setTokenState(t);
+  };
   const [me, setMe] = useState(null);
 
   const [loginUser, setLoginUser] = useState('');

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { getSession, setSession, clearSession } from "./session.js";
 import { DollarSign, FileText, Upload, Download, Lock, LogOut, Play, RefreshCw,
          CheckCircle2, AlertTriangle, Clock, ShieldCheck, Truck } from "lucide-react";
 
@@ -437,14 +438,19 @@ function Jobs({ demo }) {
 }
 
 export default function Live() {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    const sess = getSession();
+    if (!sess) return null;
+    TOKEN = sess.token;
+    return { token: sess.token, username: sess.username || "", role: sess.role || "" };
+  });
   const [demo, setDemo] = useState(false);
   const [tab, setTab] = useState("commissions");
   const logout = async () => {
     if (!demo && TOKEN) { try { await api("/api/logout", { method: "POST" }); } catch (e) {} }
-    TOKEN = null; setUser(null); setDemo(false);
+    TOKEN = null; clearSession(); setUser(null); setDemo(false);
   };
-  if (!user && !demo) return <Login onLogin={setUser} onDemo={() => setDemo(true)} />;
+  if (!user && !demo) return <Login onLogin={(r) => { setSession(r); setUser(r); }} onDemo={() => setDemo(true)} />;
   const tabs = [["commissions", "Commissions", DollarSign], ["documents", "Documents", FileText], ["jobs", "Jobs", Play]];
   return (
     <div className="min-h-screen bg-zinc-950 p-4 text-zinc-200 sm:p-6">

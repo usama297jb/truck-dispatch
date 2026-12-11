@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef, useContext, createContext, forwardRef, useImperativeHandle, Fragment } from 'react';
+import { getToken, setToken as setSharedToken } from "./session.js";
 import {
   LogOut, RefreshCw, GripVertical, ArrowUp, ArrowDown, Copy, Trash2,
   Save, RotateCcw, Undo2, Redo2, Eye, X, Loader2, AlertTriangle, Check, Plus, Minus,
@@ -1435,7 +1436,11 @@ function DeveloperPanel({ me }) {
 // ---------------------------------------------------------------------------
 
 export default function PanelsApp() {
-  const [token, setToken] = useState(null);
+  const [token, setTokenState] = useState(() => getToken());
+  const setToken = (t) => {
+    setSharedToken(t);
+    setTokenState(t);
+  };
   const [me, setMe] = useState(null);
   const [loadingMe, setLoadingMe] = useState(false);
 
