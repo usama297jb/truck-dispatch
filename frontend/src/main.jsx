@@ -4,15 +4,18 @@ import "./index.css";
 import App from "./App.jsx";
 import Live from "./Live.jsx";
 import SalesPanel from "./SalesPanel.jsx";
+import NotesPanel from "./NotesPanel.jsx";
 
 const VIEWS = [
   { id: "live", label: "Live" },
   { id: "sales", label: "Sales Assist" },
+  { id: "notes", label: "Notes" },
   { id: "demo", label: "Full UI (demo)" },
 ];
 
 function Root() {
-  const initial = VIEWS.some((v) => "#" + v.id === location.hash) ? location.hash.slice(1) : "live";
+  const hashView = location.hash.slice(1).split("?")[0];
+  const initial = VIEWS.some((v) => v.id === hashView) ? hashView : "live";
   const [view, setView] = useState(initial);
   const go = (id) => {
     location.hash = id;
@@ -29,6 +32,7 @@ function Root() {
       </div>
       {view === "live" && <Live />}
       {view === "sales" && <SalesPanel />}
+      {view === "notes" && <NotesPanel />}
       {view === "demo" && <App />}
     </>
   );

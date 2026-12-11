@@ -885,3 +885,6 @@ app.include_router(make_router(current_user, admin_only))
 
 from sales_assist import make_router as make_sales_router
 app.include_router(make_sales_router(current_user))
+
+from notes import make_router as make_notes_router
+app.include_router(make_notes_router(current_user))
