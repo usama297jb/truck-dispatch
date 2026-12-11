@@ -882,3 +882,6 @@ def startup():
 
 from crud import make_router
 app.include_router(make_router(current_user, admin_only))
+
+from sales_assist import make_router as make_sales_router
+app.include_router(make_sales_router(current_user))
