@@ -51,5 +51,8 @@ Default login: `admin` / `admin123`. Change it after first login.
 | v0.2 | Enterprise UI: Analytics, Integrations, Team & Access, Audit & Security | Merlin (Qwen 4 Max) |
 | v0.3 | Backend: FastAPI + SQLite, commissions, documents, daily backups, login | Merlin (Qwen 4 Max) |
 | v0.3.1 | Repo scaffolding (Vite config, README, launcher); backend smoke-tested: 37 routes start, no 500s | Claude |
+| v0.4 | Create/edit/delete for trucks, loads, invoices, outreach; change password; 5 passing tests | DeepSeek, reviewed by Claude |
+
+AI prompts and raw answers are kept in `ai-log/`.
 
 See `CHANGELOG.md` for details and known gaps.
