@@ -6,6 +6,7 @@ import Live from "./Live.jsx";
 import SalesPanel from "./SalesPanel.jsx";
 import NotesPanel from "./NotesPanel.jsx";
 import PanelsApp from "./PanelsApp.jsx";
+import IftaPanel from "./IftaPanel.jsx";
 import DriverAdminPanel from "./DriverAdminPanel.jsx";
 import TrackingPanel from "./TrackingPanel.jsx";
 import PublicTracking from "./PublicTracking.jsx";
@@ -50,6 +51,7 @@ function Root() {
       {view === "profit" && <ProfitPanel />}
       {view === "tracking" && <TrackingPanel />}
       {view === "drivers" && <DriverAdminPanel />}
+      {view === "ifta" && <IftaPanel />}
       {view === "demo" && <App />}
     </>
   );

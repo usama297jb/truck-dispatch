@@ -901,3 +901,6 @@ app.include_router(make_tracking_router(current_user, admin_only))
 
 from driver_mobile import make_router as make_driver_router
 app.include_router(make_driver_router(current_user, admin_only))
+
+from ifta import make_router as make_ifta_router
+app.include_router(make_ifta_router(current_user, admin_only))
