@@ -879,3 +879,9 @@ def startup():
     loop.create_task(nightly_loop())
     print("Dispatch Desk API ready → http://localhost:8000/docs")
     print("Default login: admin / admin123  — change it after first login.")
+
+
+# ---------------------------------------------------------------- CRUD (DeepSeek v0.4)
+from crud import make_router  # noqa: E402
+
+app.include_router(make_router(current_user, admin_only))

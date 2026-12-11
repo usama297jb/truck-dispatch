@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+backend/venv/
+.venv/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Runtime data: never commit the real database, documents or backups
+data/*
+!data/.gitkeep
+
+# Secrets
+.env
+*.env
+credentials*.json
+token*.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
