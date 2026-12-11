@@ -7,7 +7,7 @@ import { DollarSign, FileText, Upload, Download, Lock, LogOut, Play, RefreshCw,
    Documents + Jobs. Falls back to demo rows when the backend is offline so the
    page still renders in preview. */
 
-const API = "http://localhost:8000";
+const API = import.meta.env.VITE_API_URL ?? "";
 const usd = (n) => "USD " + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const inp = "w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-200 placeholder-zinc-600 focus:border-amber-500 focus:outline-none";
 const Card = ({ children, className = "" }) => <div className={"rounded-xl border border-zinc-800 bg-zinc-900 " + className}>{children}</div>;
