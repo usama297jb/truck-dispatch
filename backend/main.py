@@ -895,3 +895,6 @@ install_external_guard(app)
 
 from profitability import make_router as make_profit_router
 app.include_router(make_profit_router(current_user, admin_only))
+
+from tracking import make_router as make_tracking_router
+app.include_router(make_tracking_router(current_user, admin_only))

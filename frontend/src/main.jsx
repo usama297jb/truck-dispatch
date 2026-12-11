@@ -6,6 +6,8 @@ import Live from "./Live.jsx";
 import SalesPanel from "./SalesPanel.jsx";
 import NotesPanel from "./NotesPanel.jsx";
 import PanelsApp from "./PanelsApp.jsx";
+import TrackingPanel from "./TrackingPanel.jsx";
+import PublicTracking from "./PublicTracking.jsx";
 import ProfitPanel from "./ProfitPanel.jsx";
 
 const VIEWS = [
@@ -17,6 +19,9 @@ const VIEWS = [
 ];
 
 function Root() {
+  if (location.hash.startsWith("#track/")) {
+    return <PublicTracking token={decodeURIComponent(location.hash.slice(7))} />;
+  }
   const hashView = location.hash.slice(1).split("?")[0];
   const initial = VIEWS.some((v) => v.id === hashView) ? hashView : "live";
   const [view, setView] = useState(initial);
@@ -38,9 +43,16 @@ function Root() {
       {view === "panels" && <PanelsApp />}
       {view === "notes" && <NotesPanel />}
       {view === "profit" && <ProfitPanel />}
+      {view === "tracking" && <TrackingPanel />}
       {view === "demo" && <App />}
     </>
   );
 }
+
+// A different tracking link opened in the same tab must load fresh data.
+window.addEventListener("hashchange", (e) => {
+  const wasTrack = new URL(e.oldURL).hash.startsWith("#track/");
+  if (location.hash.startsWith("#track/") || wasTrack) location.reload();
+});
 
 createRoot(document.getElementById("root")).render(<Root />);
