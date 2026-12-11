@@ -892,3 +892,6 @@ app.include_router(make_notes_router(current_user))
 from panels import make_router as make_panels_router, install_external_guard
 app.include_router(make_panels_router(current_user, admin_only))
 install_external_guard(app)
+
+from profitability import make_router as make_profit_router
+app.include_router(make_profit_router(current_user, admin_only))
