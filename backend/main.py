@@ -898,3 +898,6 @@ app.include_router(make_profit_router(current_user, admin_only))
 
 from tracking import make_router as make_tracking_router
 app.include_router(make_tracking_router(current_user, admin_only))
+
+from driver_mobile import make_router as make_driver_router
+app.include_router(make_driver_router(current_user, admin_only))

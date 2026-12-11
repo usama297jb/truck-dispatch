@@ -6,8 +6,10 @@ import Live from "./Live.jsx";
 import SalesPanel from "./SalesPanel.jsx";
 import NotesPanel from "./NotesPanel.jsx";
 import PanelsApp from "./PanelsApp.jsx";
+import DriverAdminPanel from "./DriverAdminPanel.jsx";
 import TrackingPanel from "./TrackingPanel.jsx";
 import PublicTracking from "./PublicTracking.jsx";
+import DriverApp from "./DriverApp.jsx";
 import ProfitPanel from "./ProfitPanel.jsx";
 
 const VIEWS = [
@@ -19,6 +21,9 @@ const VIEWS = [
 ];
 
 function Root() {
+  if (location.hash.split("?")[0] === "#driver") {
+    return <DriverApp />;
+  }
   if (location.hash.startsWith("#track/")) {
     return <PublicTracking token={decodeURIComponent(location.hash.slice(7))} />;
   }
@@ -44,6 +49,7 @@ function Root() {
       {view === "notes" && <NotesPanel />}
       {view === "profit" && <ProfitPanel />}
       {view === "tracking" && <TrackingPanel />}
+      {view === "drivers" && <DriverAdminPanel />}
       {view === "demo" && <App />}
     </>
   );
