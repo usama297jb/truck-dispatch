@@ -103,8 +103,8 @@ class UserIn(BaseModel):
 
 @app.post("/api/users")
 def create_user(body: UserIn, admin: dict = Depends(admin_only)):
-    if body.role not in ("admin", "dispatcher"):
-        raise HTTPException(400, "role must be admin or dispatcher")
+    if body.role not in ("admin", "dispatcher", "sales", "broker", "carrier"):
+        raise HTTPException(400, "role must be admin, dispatcher, sales, broker or carrier")
     salt = secrets.token_hex(16)
     con = connect()
     try:
@@ -888,3 +888,7 @@ app.include_router(make_sales_router(current_user))
 
 from notes import make_router as make_notes_router
 app.include_router(make_notes_router(current_user))
+
+from panels import make_router as make_panels_router, install_external_guard
+app.include_router(make_panels_router(current_user, admin_only))
+install_external_guard(app)

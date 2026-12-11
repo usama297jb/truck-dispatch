@@ -5,8 +5,10 @@ import App from "./App.jsx";
 import Live from "./Live.jsx";
 import SalesPanel from "./SalesPanel.jsx";
 import NotesPanel from "./NotesPanel.jsx";
+import PanelsApp from "./PanelsApp.jsx";
 
 const VIEWS = [
+  { id: "panels", label: "Panels" },
   { id: "live", label: "Live" },
   { id: "sales", label: "Sales Assist" },
   { id: "notes", label: "Notes" },
@@ -32,6 +34,7 @@ function Root() {
       </div>
       {view === "live" && <Live />}
       {view === "sales" && <SalesPanel />}
+      {view === "panels" && <PanelsApp />}
       {view === "notes" && <NotesPanel />}
       {view === "demo" && <App />}
     </>
