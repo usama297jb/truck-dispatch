@@ -1,0 +1,76 @@
+name: FMCSA new carrier scrape
+
+on:
+  schedule:
+    - cron: '30 1 * * *'
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'Days back to fetch'
+        required: false
+        default: '7'
+      states:
+        description: 'Comma separated state codes (optional, e.g. TX,CA)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fmcsa-scrape
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install pytest
+        run: pip install pytest
+
+      - name: Run scraper tests
+        run: pytest backend/test_fmcsa_scrape.py -q
+
+      - name: Scrape FMCSA new carriers
+        env:
+          SOCRATA_APP_TOKEN: ${{ secrets.SOCRATA_APP_TOKEN }}
+          DAYS_INPUT: ${{ inputs.days || '7' }}
+          STATES_INPUT: ${{ inputs.states || '' }}
+        run: |
+          set -euo pipefail
+          DAYS="${DAYS_INPUT:-7}"
+          ARGS=(--days "$DAYS" --out exports/fmcsa)
+          if [ -n "${STATES_INPUT:-}" ]; then
+            ARGS+=(--states "$STATES_INPUT")
+          fi
+          python backend/fmcsa_scrape.py "${ARGS[@]}"
+
+      - name: Upload FMCSA leads artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fmcsa-leads
+          path: exports/fmcsa
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Commit exports
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add exports/fmcsa
+          if git diff --cached --quiet; then
+            echo "No changes in exports/fmcsa - nothing to commit."
+          else
+            git commit -m "data: FMCSA new carriers $(date -u +%Y-%m-%d)"
+            git push
+          fi
