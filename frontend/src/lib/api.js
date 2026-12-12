@@ -3,6 +3,8 @@
 import { getToken, clearSession } from "../session.js";
 
 export const API = import.meta.env.VITE_API_URL ?? "";
+// Demo build (VITE_DEMO=1): API calls go to an in-browser mock with sample data.
+export const DEMO = import.meta.env.VITE_DEMO === "1";
 
 export class ApiError extends Error {
   constructor(message, status) {

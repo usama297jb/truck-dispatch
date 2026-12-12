@@ -1,8 +1,8 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
-import { getToken } from "./session.js";
-import { api } from "./lib/api.js";
+import { getToken, setSession } from "./session.js";
+import { api, DEMO } from "./lib/api.js";
 
 // Each screen loads on demand, so opening one screen doesn't download all of them.
 const App = lazy(() => import("./App.jsx"));
@@ -35,6 +35,9 @@ const VIEWS = [
   { id: "notes", label: "Notes", group: "Team", C: NotesPanel },
   { id: "demo", label: "Full UI (demo)", group: "Team", C: App },
 ];
+// The demo build only shows screens that work without the real server.
+const DEMO_VIEWS = ["alerts", "fleet", "settlements", "demo"];
+if (DEMO) VIEWS.splice(0, VIEWS.length, ...VIEWS.filter((v) => DEMO_VIEWS.includes(v.id)));
 const GROUPS = [...new Set(VIEWS.map((v) => v.group))];
 
 const Loading = () => (
@@ -43,7 +46,7 @@ const Loading = () => (
 
 function viewFromHash() {
   const id = location.hash.slice(1).split("?")[0];
-  return VIEWS.some((v) => v.id === id) ? id : "live";
+  return VIEWS.some((v) => v.id === id) ? id : DEMO ? "alerts" : "live";
 }
 
 function useAlertCount() {
@@ -73,9 +76,19 @@ function NavBar({ view, go, alerts }) {
   return (
     <nav className="sticky top-0 z-50 border-b border-zinc-800 bg-zinc-950/95 backdrop-blur print:hidden">
       <div className="mx-auto flex max-w-[1600px] items-center gap-4 px-3 py-1.5">
-        <button onClick={() => go("live")} className="shrink-0 text-sm font-bold tracking-tight text-amber-400">
+        <button onClick={() => go(DEMO ? "alerts" : "live")} className="shrink-0 text-sm font-bold tracking-tight text-amber-400">
           Dispatch Desk
         </button>
+        {DEMO ? (
+          <span className="hidden shrink-0 items-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] text-amber-300 sm:flex">
+            Demo · sample data, kept only in this browser
+            <button className="underline hover:text-amber-100" onClick={async () => {
+              const m = await import("./demo/mockServer.js");
+              m.resetDemo();
+              location.reload();
+            }}>Reset</button>
+          </span>
+        ) : null}
         <button className="ml-auto rounded-md border border-zinc-700 px-2 py-1 text-xs text-zinc-300 md:hidden"
           onClick={() => setOpen(!open)} aria-expanded={open}>
           {current?.label || "Menu"} ▾
@@ -145,4 +158,17 @@ window.addEventListener("hashchange", (e) => {
   if (special(location.hash) || special(new URL(e.oldURL).hash)) location.reload();
 });
 
-createRoot(document.getElementById("root")).render(<Root />);
+function start() {
+  createRoot(document.getElementById("root")).render(<Root />);
+}
+
+if (DEMO) {
+  import("./demo/mockServer.js").then((m) => {
+    m.installMockServer();
+    setSession({ token: "demo", username: "admin", role: "admin" });
+    window.confirm = () => true; // the hosted demo frame blocks confirm dialogs
+    start();
+  });
+} else {
+  start();
+}

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Download, Plus, Printer, RefreshCw, Settings2, Trash2, Wand2 } from "lucide-react";
-import { api, download, usd, num, mondayOf, addDays } from "./lib/api.js";
+import { api, download, usd, num, mondayOf, addDays, DEMO } from "./lib/api.js";
 import { getSession } from "./session.js";
 import {
   Banner, Btn, Card, CardHead, Empty, Field, Modal, Page, Pill, SignInGate, Spinner, Stat, Td, Th, inputCls, useLoad,
@@ -225,10 +225,12 @@ function SettlementDetail({ id, isAdmin, onClose, onChanged }) {
 
           <div className="no-print mt-4 flex flex-wrap items-center justify-between gap-2">
             <div className="flex gap-2">
+{DEMO ? null : (<>
               <Btn tone="ghost" small onClick={() => download(`/api/settlements/${id}/statement.csv`, `settlement_${d.unit}_${d.week_start}.csv`).catch((e) => setErr(e.message))}>
                 <Download className="h-3.5 w-3.5" /> CSV
               </Btn>
               <Btn tone="ghost" small onClick={() => window.print()}><Printer className="h-3.5 w-3.5" /> Print statement</Btn>
+              </>)}
               {draft ? (
                 <Btn tone="red" small onClick={() => confirm("Delete this draft settlement?") &&
                   act(async () => { await api(`/api/settlements/${id}`, { method: "DELETE" }); onClose(); })}>
