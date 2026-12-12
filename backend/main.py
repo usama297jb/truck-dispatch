@@ -9,7 +9,7 @@ import secrets
 import shutil
 import subprocess
 import sys
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
@@ -38,6 +38,8 @@ SCRIPTS = {
 DET_FREE_HOURS = 2.0
 DET_RATE = 50.0
 COST_PER_MILE = 1.65
+# Staff sign-ins expire after this many hours (env DD_SESSION_TTL_HOURS overrides).
+SESSION_TTL_HOURS = int(__import__("os").environ.get("DD_SESSION_TTL_HOURS", "168"))
 
 # ---------------------------------------------------------------- auth
 class LoginIn(BaseModel):
@@ -51,13 +53,20 @@ def current_user(authorization: Optional[str] = Header(None)) -> dict:
     token = authorization[7:]
     con = connect()
     row = con.execute(
-        "SELECT u.id, u.username, u.role FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=?",
+        "SELECT u.id, u.username, u.role, s.created_at FROM sessions s JOIN users u ON u.id=s.user_id"
+        " WHERE s.token=?",
         (token,),
     ).fetchone()
+    if row and row["created_at"] and row["created_at"] < (
+        datetime.now(timezone.utc) - timedelta(hours=SESSION_TTL_HOURS)
+    ).strftime("%Y-%m-%d %H:%M:%S"):
+        con.execute("DELETE FROM sessions WHERE token=?", (token,))
+        con.commit()
+        row = None
     con.close()
     if not row:
         raise HTTPException(401, "Invalid or expired session")
-    return dict(row)
+    return {"id": row["id"], "username": row["username"], "role": row["role"]}
 
 
 def admin_only(user: dict = Depends(current_user)) -> dict:
@@ -904,3 +913,9 @@ app.include_router(make_driver_router(current_user, admin_only))
 
 from ifta import make_router as make_ifta_router
 app.include_router(make_ifta_router(current_user, admin_only))
+
+from settlements import make_router as make_settlements_router
+app.include_router(make_settlements_router(current_user, admin_only))
+
+from fleet import make_router as make_fleet_router
+app.include_router(make_fleet_router(current_user, admin_only))
