@@ -18,7 +18,10 @@ for d in (DATA, DOCS_DIR, BACKUP_DIR, DATA / "snapshots", DATA / "exports"):
 
 
 def connect() -> sqlite3.Connection:
-    con = sqlite3.connect(DB_PATH, timeout=30)
+    # check_same_thread=False: FastAPI may open a connection in one worker thread (a
+    # yield-dependency) and run the endpoint in another. Each connection still serves
+    # only one request at a time, which is what SQLite actually requires.
+    con = sqlite3.connect(DB_PATH, timeout=30, check_same_thread=False)
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA journal_mode=WAL")
     con.execute("PRAGMA foreign_keys=ON")

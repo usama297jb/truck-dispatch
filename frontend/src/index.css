@@ -1,1 +1,9 @@
 @import "tailwindcss";
+
+/* Printing a settlement statement: print only the statement, in black on white. */
+@media print {
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; color: #000 !important; background: transparent !important; }
+  .print-area { position: absolute; inset: 0; padding: 24px; }
+  .no-print { display: none !important; }
+}
